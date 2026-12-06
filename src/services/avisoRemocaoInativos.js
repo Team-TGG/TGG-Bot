@@ -99,6 +99,11 @@ export function montarEmbed(linhas, contadoresDisponiveis) {
 
 /** Posta o aviso no canal dos inativos, pingando só o cargo. */
 export async function avisarRemocaoDeInativos(client) {
+  if (!config.messageEnabled) {
+    console.log('[Remocao Inativos] avisos de inatividade pausados - chamada da staff pulada');
+    return { anunciado: false, motivo: 'PAUSADO' };
+  }
+
   const { channelId, removalNotice } = config;
 
   if (!channelId) {

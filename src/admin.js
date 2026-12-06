@@ -985,14 +985,16 @@ export const handleInacAll = adminOnly(async (message, args, client) => {
             await member.roles.add(inactiveRoleId);
           }
 
-          // Notificação por DM
-          await member.send({
-            embeds: [new EmbedBuilder()
-              .setColor(0xed4245)
-              .setTitle('⚠️ Aviso de Inatividade')
-              .setDescription(`Você fez menos de 1.000 de contribuição e ficou inativo. Por favor, vá para o canal <#1468600851290521692> e leia o lembrete do TGG-Bot para mais informações, evite ser removido da guilda.`)
-              .setTimestamp()]
-          }).catch(() => console.log(`Could not send DM to ${player.discord_id}`));
+          // Notificação por DM — junto com os demais avisos de inatividade atrás de `messageEnabled`.
+          if (inactivePlayersConfig.messageEnabled) {
+            await member.send({
+              embeds: [new EmbedBuilder()
+                .setColor(0xed4245)
+                .setTitle('⚠️ Aviso de Inatividade')
+                .setDescription(`Você fez menos de 1.000 de contribuição e ficou inativo. Por favor, vá para o canal <#1468600851290521692> e leia o lembrete do TGG-Bot para mais informações, evite ser removido da guilda.`)
+                .setTimestamp()]
+            }).catch(() => console.log(`Could not send DM to ${player.discord_id}`));
+          }
 
           applied++;
         } catch {
@@ -1088,11 +1090,17 @@ export const handleInativar = adminOnly(async (message, args, client) => {
         },
         {
           name: 'O que vai acontecer',
-          value: '• Grava em `weekly_inactive_players`\n• Aplica o cargo de inativo\n• Manda DM para cada um\n• Avisa no canal de inativos',
+          value: inactivePlayersConfig.messageEnabled
+            ? '• Grava em `weekly_inactive_players`\n• Aplica o cargo de inativo\n• Manda DM para cada um\n• Avisa no canal de inativos'
+            : '• Grava em `weekly_inactive_players`\n• Aplica o cargo de inativo\n• Não manda DM nem avisa no canal (avisos pausados)',
           inline: true,
         },
       )
-      .setFooter({ text: `Confirmando, ${inativos.length} pessoa(s) recebem o cargo e a DM.` });
+      .setFooter({
+        text: inactivePlayersConfig.messageEnabled
+          ? `Confirmando, ${inativos.length} pessoa(s) recebem o cargo e a DM.`
+          : `Confirmando, ${inativos.length} pessoa(s) recebem o cargo, sem DM.`,
+      });
 
     if (pendentes.length) {
       previa.addFields({
@@ -1122,7 +1130,12 @@ export const handleInativar = adminOnly(async (message, args, client) => {
     }
 
     await interaction.editReply({
-      embeds: [createLoadingEmbed(`${EMOJIS.loading} Inativando...`, 'Gravando a lista, aplicando cargo e mandando as mensagens.')],
+      embeds: [createLoadingEmbed(
+        `${EMOJIS.loading} Inativando...`,
+        inactivePlayersConfig.messageEnabled
+          ? 'Gravando a lista, aplicando cargo e mandando as mensagens.'
+          : 'Gravando a lista e aplicando cargo.',
+      )],
       components: [],
     });
 
@@ -1133,14 +1146,18 @@ export const handleInativar = adminOnly(async (message, args, client) => {
         resultado.falhas.slice(0, 10).map(f => `• ${f.nome ?? f.discordId}: ${f.erro}`).join('\n')
       : '';
 
+    const avisos = inactivePlayersConfig.messageEnabled
+      ? `✉️ DMs entregues: **${resultado.dmEnviada}**\n` +
+        `📢 Aviso no canal: ${resultado.anunciado ? 'enviado' : '**falhou**'}`
+      : '🔕 Avisos pausados: sem DM e sem post no canal';
+
     await interaction.editReply({
       embeds: [createSuccessEmbed(
         'Inativos aplicados',
         `Semana de **${dia}/${mes}/${ano}**\n\n` +
         `📋 Gravados: **${resultado.gravados}**\n` +
         `🏷️ Cargo aplicado: **${resultado.cargoAplicado}**\n` +
-        `✉️ DMs entregues: **${resultado.dmEnviada}**\n` +
-        `📢 Aviso no canal: ${resultado.anunciado ? 'enviado' : '**falhou**'}${falhas}`
+        `${avisos}${falhas}`
       )],
       components: [],
     });

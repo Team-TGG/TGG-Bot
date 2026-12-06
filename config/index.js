@@ -95,7 +95,10 @@ export const inactivePlayers = {
   channelId: '1468600851290521692',
   // Anúncio da inativação semanal (quarta 06:10, src/services/weeklyInactiveService.js).
   avisoChannelId: '1536704688689516624', // log-guilda
-  // Pausado pelo usuário em 15/11/2026 — religar quando a cobrança voltar.
+  // Desliga **todos** os avisos automáticos de inatividade: DM da marcação, ping diário,
+  // chamada da staff no domingo e anúncios em canal. A marcação da quarta, o cargo de inativo,
+  // a liberação de quem bateu o mínimo e o `.active` no `channelId` continuam funcionando.
+  // Pausado pelo usuário em 06/12/2026; religar = voltar para true.
   messageEnabled: false,
   // Chamada da staff, domingo 06:00, no próprio `channelId`
   // (ver src/services/avisoRemocaoInativos.js). Vai no canal dos inativos e não na log-guilda

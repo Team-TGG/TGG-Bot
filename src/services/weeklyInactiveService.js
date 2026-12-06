@@ -193,13 +193,16 @@ export async function aplicarCargoEAvisar(client, inativos) {
     }
 
     // DM fechada é comum e não é falha da rotina — o ping diário no canal ainda alcança a pessoa.
-    // É a única DM da semana: o lembrete diário só pinga.
-    await membro.send({ embeds: [embedAviso(tradutor(membro))] })
-      .then(() => { dmEnviada++; })
-      .catch(() => {
-        semDm.push(inativo);
-        console.log(`[INATIVOS] DM bloqueada: ${inativo.nome} (${inativo.discordId})`);
-      });
+    // É a única DM da semana: o lembrete diário só pinga. Com `messageEnabled` desligado a DM
+    // não sai; o cargo continua sendo aplicado.
+    if (config.messageEnabled) {
+      await membro.send({ embeds: [embedAviso(tradutor(membro))] })
+        .then(() => { dmEnviada++; })
+        .catch(() => {
+          semDm.push(inativo);
+          console.log(`[INATIVOS] DM bloqueada: ${inativo.nome} (${inativo.discordId})`);
+        });
+    }
   })));
 
   return { cargoAplicado, dmEnviada, falhas, semDm };
@@ -307,10 +310,12 @@ export async function inativarSemana(client) {
     return { cargoAplicado: 0, dmEnviada: 0, falhas: [{ erro: err.message }], semDm: [] };
   });
 
-  const anunciado = await anunciar(client, montarAnuncio(inativos)).catch(err => {
-    console.error('[INATIVOS] falha ao anunciar:', err.message);
-    return false;
-  });
+  const anunciado = config.messageEnabled
+    ? await anunciar(client, montarAnuncio(inativos)).catch(err => {
+        console.error('[INATIVOS] falha ao anunciar:', err.message);
+        return false;
+      })
+    : false;
 
   // Cada um com seu catch: o registro é o que o domingo lê para marcar 📪, e o aviso é para a
   // staff agir hoje — um falhar não pode levar o outro junto.

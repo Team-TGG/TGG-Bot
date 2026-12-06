@@ -79,6 +79,8 @@ async function removerCargoDeInativo(client, liberados) {
 
 /** Aviso na log-guilda, sem ping: é informação para a staff, não cobrança para o membro. */
 async function anunciarLiberados(client, liberados) {
+  if (!inactivePlayersConfig.messageEnabled) return;
+
   const canal = await client.channels.fetch(inactivePlayersConfig.avisoChannelId).catch(() => null);
 
   if (!canal) {
@@ -115,6 +117,11 @@ async function anunciarLiberados(client, liberados) {
  * pela mesma semana (decisão do usuário, 21/10/2026: DM só na marcação, ping no canal a cada 24h).
  */
 export async function sendInactivePlayersReminder(client) {
+    if (!inactivePlayersConfig.messageEnabled) {
+      console.log('[Inactive Reminder] avisos de inatividade pausados - lembrete pulado');
+      return;
+    }
+
     try {
       // Antes de cobrar: quem já bateu o mínimo sai da lista. Falha aqui não cancela o lembrete -
       // deixar de avisar a lista inteira é pior do que cobrar alguém que já se resolveu.

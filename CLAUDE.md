@@ -325,6 +325,13 @@ separado, e o 💰 do embed só sai para quem ficou mesmo com as moedas.
 manda DM e avisa no canal. Substitui a página `relatorio_inativar.php` do site, que media **XP**
 (sistema antigo) e não contribuição.
 
+> **Avisos de inatividade pausados (06/12/2026).** `inactivePlayers.messageEnabled = false` desliga
+> todo aviso automático desta área: DM da marcação, ping diário no canal dos inativos, chamada da
+> staff no domingo e anúncios em log-guilda (`saíram da lista` / `não consegui mandar DM`). A rotina
+> continua fazendo o trabalho de bastidor: calcula a semana, grava a lista, aplica e remove o cargo
+> de inativo, e o `.active` segue funcionando no canal dos inativos. Religar = voltar a flag para
+> `true` em [config/index.js](config/index.js).
+
 **Tolerância na inativação**: o corte é `LIMIAR_INATIVACAO` (mínimo menos `TOLERANCIA_INATIVACAO`,
 hoje 3% → 970), não os 1.000 cheios. É folga para erro de leitura da API de guild points: o desvio
 normal é de 1 a 10 pontos, mas em 08/2026 um membro com 1.020 foi lido como 902. Começou em 10% e
@@ -1095,6 +1102,7 @@ Todos registrados no `ClientReady`:
   e ~90 menções já estouram os 2.000 caracteres da mensagem.
 - Cron `0 6 * * 0` — chama a staff no canal dos inativos sobre quem não respondeu aos avisos
   ([src/services/avisoRemocaoInativos.js](src/services/avisoRemocaoInativos.js)). Ver acima.
+  **Pausado** por `inactivePlayers.messageEnabled`.
 - Cron `0 6 * * 3` — troca os MVPs da semana
   ([src/services/weeklyMvpService.js](src/services/weeklyMvpService.js)). Ver abaixo.
 - Cron `10 6 * * 3` — inativa quem ficou abaixo do limiar (1.000 menos a tolerância) de contribuição
@@ -1112,6 +1120,7 @@ Todos registrados no `ClientReady`:
   ([src/services/guildHistoryService.js](src/services/guildHistoryService.js)). Ver abaixo.
 - Cron `0 12 * * *` — lembrete no canal dos inativos, só ping
   ([src/services/inactivePlayers.js](src/services/inactivePlayers.js)). Ver acima.
+  **Pausado** por `inactivePlayers.messageEnabled`.
 - Cron `5 12 * * *` — detecta a virada de season e registra a nova em `season`
   ([src/services/detectorDeSeason.js](src/services/detectorDeSeason.js)). A API não diz quando a
   season vira; o sinal é o contador de jogos ranqueados 1v1 voltar para trás. Sorteia 5 membros com
