@@ -206,6 +206,13 @@ export const tggCoinsEvents = {
   anunciosChannelId: '1437415122837573695', // Canal de anúncios
 };
 
+// Loja TGG-Coins (`.shop`/`.buy`, ver src/tggCoinsCommands.js). `coachingEnabled: false` tira a
+// categoria Coaching do seletor e bloqueia a compra de item COACH; os itens continuam no banco,
+// então religar basta voltar para true. Não afeta o resto da loja nem históricos já pagos.
+export const loja = {
+  coachingEnabled: false,
+};
+
 // Cadastro automático das missões, toda quinta 06:00 (ver src/services/weeklyMissionsService.js).
 // Sem channelId as missões continuam sendo cadastradas - só o anúncio é pulado.
 //

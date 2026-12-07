@@ -6,7 +6,7 @@ import { fetchPlayerStats, fetchPlayerStatsNoResolve, fetchGuildMembers } from '
 import { createErrorEmbed, createSuccessEmbed, createLoadingEmbed, sendCleanMessage, createPagination, awaitConfirmation } from '../utils/discordUtils.js';
 import { adminOnly, ROLE_HIERARCHY, hasPermission } from '../utils/permissions.js';
 import { EMOJIS } from '../config/emojis.js';
-import { STAFF_ROLE_IDS } from '../config/index.js';
+import { STAFF_ROLE_IDS, loja as lojaConfig } from '../config/index.js';
 import { buyHandlers, typeConfig, getTypeConfig, buildHeader, buildMissionText, getDailyReward, QUIZ_REWARD, quizQuestions, shuffleArray, OPTION_LETTERS } from './handlers/tggCoinsHandlers.js';
 
 // Cargos relacionados às TGG-Coins (IDs dos cargos no Discord)
@@ -610,7 +610,7 @@ export async function handleShop(message, args) {
       GERAL: '📦 Geral',
       CARGOS: '🎭 Cargos',
       SERVICOS: '🛠️ Serviços',
-      COACHING: '🎓 Coaching',
+      ...(lojaConfig.coachingEnabled ? { COACHING: '🎓 Coaching' } : {}),
     };
 
     let category = 'GERAL';
@@ -762,7 +762,9 @@ export async function handleShop(message, args) {
           { label: '📦 Geral', value: 'GERAL', default: category === 'GERAL' },
           { label: '🎭 Cargos', value: 'CARGOS', default: category === 'CARGOS' },
           { label: '🛠️ Serviços', value: 'SERVICOS', default: category === 'SERVICOS' },
-          { label: '🎓 Coaching', value: 'COACHING', default: category === 'COACHING'}
+          ...(lojaConfig.coachingEnabled
+            ? [{ label: '🎓 Coaching', value: 'COACHING', default: category === 'COACHING' }]
+            : [])
         ]);
 
       const buttons = new ActionRowBuilder().addComponents(
@@ -895,6 +897,14 @@ export async function handleBuy(message, args) {
 
     // Preço final (verifica se o usuario tem desconto (booster) e aplica o desconto)
     const finalPrice = tggCoins.getDiscountedPrice(member, item);
+
+    // Coaching desabilitado: a categoria já sai da loja, mas um estado salvo antes do deploy
+    // ainda pode apontar para um item COACH por até 2 minutos.
+    if (item.type === 'COACH' && !lojaConfig.coachingEnabled) {
+      return message.reply({
+        embeds: [createErrorEmbed('Coaching desabilitado', 'A compra de coaching está desativada no momento.')]
+      });
+    }
 
     // Se for um item de coach, redireciona para o handler específico de coach, que vai lidar com a escolha do coach e o preço
     if (item.type === 'COACH') {

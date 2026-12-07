@@ -1,4 +1,5 @@
 import { SlashCommandBuilder } from 'discord.js';
+import { loja as lojaConfig } from '../../../config/index.js';
 
 // Comandos da economia TGG-Coins (14)
 export const economyCommands = [
@@ -22,7 +23,7 @@ export const economyCommands = [
 
   new SlashCommandBuilder()
     .setName('shop')
-    .setDescription('Loja TGG-Coins com categorias (Geral, Cargos, Serviços, Coaching)'),
+    .setDescription(`Loja TGG-Coins com categorias (Geral, Cargos, Serviços${lojaConfig.coachingEnabled ? ', Coaching' : ''})`),
 
   new SlashCommandBuilder()
     .setName('buy')

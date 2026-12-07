@@ -480,6 +480,16 @@ log-guilda continua existindo do mesmo jeito, com o link de correção; o post �
 o pedido de canal não quebra a aprovação. O canal dos inativos (`inactivePlayers.channelId`)
 continua sendo outro — é onde o lembrete diário é postado e o único lugar onde `.active` funciona.
 
+### Loja (`.shop` / `.buy`)
+
+As categorias saem de `getCategory(type)` ([tggCoins.js](src/tggCoins.js)): `ROLE*` → Cargos,
+`SERVICE` → Serviços, `COACH` → Coaching, o resto → Geral. O `.buy` usa o `shopState` salvo pelo
+`.shop` (TTL de 2 min); item `COACH` tem handler próprio porque o preço varia por coach escolhido.
+
+`loja.coachingEnabled` ([config/index.js](config/index.js)) desliga a categoria Coaching: ela some
+do seletor e do título, e o `.buy` recusa item `COACH` mesmo com estado salvo antes do deploy. Os
+preços e coaches continuam em `tgg_coins_coach_prices`/`tgg_coins_coachs` — religar não perde nada.
+
 ### Cargos personalizados
 
 O item `CUSTOM_ROLE` da loja cobra e grava um **crédito** em `tgg_coins_custom_roles` (`role_id`
